@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Marcellus, Plus_Jakarta_Sans } from "next/font/google";
+import { PlayerProvider } from "@/components/player";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
@@ -16,9 +17,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="id" className={`${jakarta.variable} ${marcellus.variable} dark h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <SiteHeader />
-        {children}
-        <SiteFooter />
+        <PlayerProvider>
+          <SiteHeader />
+          {children}
+          <SiteFooter />
+        </PlayerProvider>
       </body>
     </html>
   );

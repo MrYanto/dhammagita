@@ -9,7 +9,7 @@
     { "id": "UC5NJC0hJWk78eAoOTfu9MPA", "name": "Joky Production Official", "mode": "khusus" },
     { "id": "UCrNwQ2oxnnuW3wV1sKgd9MQ", "name": "Symphony of Dhamma", "mode": "khusus" },
     { "id": "UCjG6Mru2_xqr13L46l2Aqjg", "name": "Cici Metta", "mode": "khusus", "anak": true },
-    { "id": "UCnhcxCImCtS5w78UiV-TPKQ", "name": "Buddha Vision", "mode": "campuran", "wajib": ["lagu buddhis"] },
+    { "id": "UCnhcxCImCtS5w78UiV-TPKQ", "name": "Buddha Vision", "mode": "campuran", "wajib": ["lagu buddhis", "yuk ke wihara", "temanku dalam dharma", "anjali"] },
     { "id": "UC6l1Al4KNcLTkKEFyzdTpMQ", "name": "LW Talks", "mode": "campuran", "wajib": ["lagu buddhis", "lagu buddhist"] },
     { "id": "UCM_fhUL3AzNRkiZPu9lNDTQ", "name": "AksaraArt97", "mode": "campuran", "wajib": ["lagu", "song"] },
     { "id": "UCPWRWtdVVg1F_7x1iVItU-w", "name": "Dhammagavesi Youth", "mode": "campuran", "wajib": ["music video", "live session"] },
@@ -18,13 +18,25 @@
     { "id": "UCv4DimdykYjhEja1iVn3kzA", "name": "Buddhis Playlist", "mode": "campuran", "wajib": ["lagu buddhis"] },
     { "id": "UC2CByk5736DhALQb6v9Y46g", "name": "Wieguan MBM", "mode": "campuran", "wajib": ["lagu buddhis"] },
     { "id": "UCH_QFvtFlDVTuO7fT22QOIA", "name": "Alysse Chan", "mode": "campuran", "wajib": ["lagu buddhis"] },
-    { "id": "UCQmlboEkxBw6aV0a8GxQRSg", "name": "Putera Pangestu", "mode": "campuran", "wajib": ["cipt", "penyanyi", "singer"] }
+    { "id": "UCQmlboEkxBw6aV0a8GxQRSg", "name": "Putera Pangestu", "mode": "campuran", "wajib": ["cipt", "penyanyi", "singer"] },
+    { "id": "UC8H_xfQkiSyL4FYXk6tMUig", "name": "Buddhist Worship", "mode": "khusus", "playlists": ["PLXDmWnGZPUWyh-ga_dRHcnxL6yS1ZAHZD", "PLXDmWnGZPUWyfZhD4ZxIi6yI1aLHf8Zxv", "PLXDmWnGZPUWxhQONJnxnQmroEwZpAfbUr", "PLXDmWnGZPUWyWoCEIU10g4xI7Ui4bEGaz"] },
+    { "id": "UCaZT1jGr1FyYPCTlClUYxYw", "name": "Buddhist Acoustic", "mode": "khusus", "artis": "Siggit Dermawan" },
+    { "id": "UCYf2snoG4kHE_4xjNZMgUjw", "name": "William Dhammanando", "mode": "campuran", "wajib": ["lagu buddhis"], "artis": "William Dhammanando" },
+    { "id": "UC-PqSPC7aea9FAQ5gB0JAig", "name": "Dalawis", "mode": "campuran", "wajib": ["lagu buddhis"], "artis": "Dalawis" },
+    { "id": "UCVUj6Fndn7swRlTqMRtKGzQ", "name": "Dharmakirana", "mode": "campuran", "wajib": ["lagu buddhis"] },
+    { "id": "UCwP7f76Xez3j3y2pDxvcLHA", "name": "Papang Wi", "mode": "campuran", "wajib": ["lagu buddhis", "lagu budhis", "lagubuddhis"] },
+    { "id": "UC7lU2V_pAmdrfFd-AW0itjA", "name": "Yan Gn", "mode": "campuran", "wajib": ["karaoke version"] },
+    { "id": "UCIpzZ6rVuPhbXOpmMAMSTBQ", "name": "Eksan Ding", "mode": "campuran", "wajib": ["kami memuja", "bila cinta kasih ada", "ayahku sahabatku", "harumnya kebajikan", "malam suci waisak", "kasih mama", "ehipassiko"] }
   ],
   "blockedChannels": [
     { "id": "UCy3FSPRHfge1t2QvIinaX9A", "name": "Nada Seroja" },
     { "id": "UC-xgGFZPiMFy_Y2k7JG7CbA", "name": "TBSNTV Indonesia" }
   ],
   "artists": [
+    {"name": "Irvyn Wongso"},
+    {"name": "Sadhu United"},
+    {"name": "Metta Kristiyani"},
+    {"name": "Devi Cahyadi"},
     {"name": "Odelia Sabrina", "aliases": ["Odelia"]},
     {"name": "Meicie Widjaja"},
     {"name": "Olivia Yunita", "aliases": ["Olivia"]},
@@ -115,6 +127,10 @@
     {"name": "Tasya dan Kimberly"},
     {"name": "Kimberly"}
   ],
+  "playlists": {
+    "channels": ["Buddhist Worship", "Lagu Buddhis", "Namaste Music Indonesia", "Buddha Vision"],
+    "singers": ["Maurieen"]
+  },
   "titleFixes": { "Hurumnya": "Harumnya" },
   "themeTerms": {
     "metta": ["metta", "cinta", "lagu kasih", "kasih buddha", "kasih sang buddha", "kasih dunia", "indahnya kasih", "berbagi kasih", "brahma vihara"],
@@ -132,6 +148,8 @@
   },
   "themeFallback": { "magha-puja": "dhamma-kebijaksanaan", "ulambana": "bakti-orang-tua" },
   "keywords": {
+    "karaoke": ["lagu buddhis karaoke"],
+    "cover": ["cover lagu buddhis cipt joky vihara", "lagu buddhis cover akustik"],
     "umum": ["lagu buddhis", "lagu buddhis indonesia", "lagu buddhis terbaru"],
     "anak": ["lagu buddhis anak", "lagu sekolah minggu buddha"],
     "metta": ["lagu buddhis metta", "lagu buddhis cinta kasih"],
@@ -176,11 +194,7 @@
       { "id": "pcia7haAIa8", "title": "Ibu", "artist": "Iwan Fals", "language": "id" },
       { "id": "Jz3xI5EZmY4", "title": "Bunda", "artist": "Potret", "language": "id" },
       { "id": "Vv1hdXTdItA", "title": "Kasih Ibu", "artist": "AG Suryaputra", "language": "id" },
-      { "id": "KO8An7DQtnU", "title": "妈妈我爱你", "artist": "李昕融", "language": "zh" },
-      { "id": "RmSyJoIvC80", "title": "世上只有妈妈好", "artist": "Stars Kingdom", "language": "zh" },
-      { "id": "_B8RaLCNUZw", "title": "聽媽媽的話", "artist": "周杰倫 Jay Chou", "language": "zh" },
-      { "id": "i6ZLtqoDE4k", "title": "魯冰花", "artist": "曾淑勤", "language": "zh" },
-      { "id": "fBUDiMrEwZE", "title": "A Song For Mama", "artist": "Boyz II Men", "language": "en" }
+      { "id": "KO8An7DQtnU", "title": "妈妈我爱你", "artist": "李昕融", "language": "zh" }
     ]
   }
 }

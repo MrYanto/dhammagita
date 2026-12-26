@@ -1,5 +1,5 @@
 import { commonSpelling } from "./text.ts";
-import type { SearchSong } from "./catalog.ts";
+import type { SearchSong } from "./rows.ts";
 
 /** Every word must appear somewhere; matches in the title come first. Input order (by views) breaks ties. */
 export function searchSongs(songs: SearchSong[], query: string): SearchSong[] {
@@ -8,8 +8,10 @@ export function searchSongs(songs: SearchSong[], query: string): SearchSong[] {
   const words = wanted.split(" ");
   const joined = wanted.replaceAll(" ", "");
 
+  const wantsKaraoke = words.includes("karaoke");
   const best = new Map<string, { song: SearchSong; score: number }>();
   for (const song of songs) {
+    if (song.karaoke && !wantsKaraoke) continue;
     const title = commonSpelling(song.title);
     const artist = commonSpelling(song.artist);
     const everything = ` ${title} ${artist} ${commonSpelling(song.text)}`;

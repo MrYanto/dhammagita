@@ -1,6 +1,6 @@
 const API = "https://www.googleapis.com/youtube/v3/";
 export const DAY_SECONDS = 86_400;
-const MAX_PAGES = 12; // 600 uploads per channel
+const MAX_PAGES = 12; // 600 videos per playlist
 
 export type Video = {
   id: string;
@@ -44,13 +44,16 @@ export async function mapLimit<T, R>(items: T[], limit: number, run: (item: T) =
   return results;
 }
 
-export async function getUploadIds(channelId: string): Promise<string[]> {
+/** Every upload of a channel is also in a playlist whose id starts with UU instead of UC. */
+export const uploadsPlaylist = (channelId: string) => channelId.replace(/^UC/, "UU");
+
+export async function getPlaylistIds(playlistId: string): Promise<string[]> {
   const ids: string[] = [];
   let pageToken = "";
   for (let page = 0; page < MAX_PAGES; page++) {
     const result = await call<{ contentDetails: { videoId: string } }>("playlistItems", {
       part: "contentDetails",
-      playlistId: channelId.replace(/^UC/, "UU"),
+      playlistId,
       maxResults: "50",
       fields: "nextPageToken,items/contentDetails/videoId",
       ...(pageToken && { pageToken }),

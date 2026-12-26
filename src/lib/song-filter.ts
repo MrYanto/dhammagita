@@ -8,20 +8,31 @@ export type Channel = {
   mode: "khusus" | "campuran";
   wajib?: string[];
   anak?: boolean;
+  /** Read these playlists instead of every upload, for channels that also post talks. */
+  playlists?: string[];
+  /** The performer, for channels whose titles name the original singer. */
+  artis?: string;
 };
 
 export const channels = sources.channels as Channel[];
 const { filter } = sources;
 
+const patterns = new Map<string, RegExp>();
+function patternFor(raw: string) {
+  const known = patterns.get(raw);
+  if (known) return known;
+  const term = foldText(raw);
+  const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const isHan = /\p{Script=Han}/u.test(term);
+  const pattern = new RegExp(isHan ? escaped : `(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "u");
+  patterns.set(raw, pattern);
+  return pattern;
+}
+
 /** Whole-word match, so "gatha" does not hit "Tathagatha". CJK has no word breaks. */
 export function hasTerm(title: string, terms: string[]) {
   const text = foldText(title);
-  return terms.some((raw) => {
-    const term = foldText(raw);
-    if (/\p{Script=Han}/u.test(term)) return text.includes(term);
-    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "u").test(text);
-  });
+  return terms.some((term) => patternFor(term).test(text));
 }
 
 export type Candidate = {

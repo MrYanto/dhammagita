@@ -9,10 +9,10 @@ export default async function Home() {
   const { today, rows } = await getCatalog();
   return (
     <main className="flex-1 pb-16">
-      <Hero today={today} />
+      <Hero today={today} songs={rows.find((row) => row.id === "bulan-ini")?.songs ?? []} />
       <div className="space-y-10 sm:space-y-12">
         {rows.map((row) => (
-          <SongRow key={row.id} row={row} />
+          <SongRow key={row.id} row={row} playAll={row.id !== "bulan-ini"} />
         ))}
       </div>
     </main>

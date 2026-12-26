@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import sources from "../data/sources.json" with { type: "json" };
 import { calendarFor } from "../src/lib/calendar.ts";
-import { weave } from "../src/lib/catalog.ts";
-import { buildSongs, forTheme, popular, searchable, topArtists } from "../src/lib/library.ts";
+import { weave } from "../src/lib/rows.ts";
+import {
+  buildSongs, covers, findSong, forTheme, fromChannel, karaoke, popular, searchable, topArtists,
+} from "../src/lib/library.ts";
 import { searchSongs } from "../src/lib/search.ts";
 import { parseTitle, songKey } from "../src/lib/song-title.ts";
 import type { Video } from "../src/lib/youtube.ts";
@@ -44,10 +46,11 @@ test("a song appears once, most viewed first, with karaoke never on top", () => 
     video("[Lagu Buddhis] Sang Guru", 10),
     video("Lagu Buddhis - Sang Guru", 30, "Bang Gats"),
     video("[Lagu Buddhis] Sang Guru (Karaoke)", 99),
-    video("[Lagu Buddhis] Mars Vihara (Karaoke)", 99),
+    video("[Lagu Buddhis] Mars Vihara (Karaoke)", 50),
   ]);
-  assert.equal(songs.length, 1);
-  assert.deepEqual(songs[0].versions.map((v) => v.views), [30, 10, 99]);
+  assert.deepEqual(popular(songs).map((t) => t.title), ["Sang Guru"]);
+  assert.deepEqual(karaoke(songs).map((t) => t.title), ["Sang Guru", "Mars Vihara"]);
+  assert.deepEqual(songs.find((song) => song.versions.length === 3)!.versions.map((v) => v.views), [30, 10, 99]);
 });
 
 test("one big channel gets three songs before others fill the row", () => {
@@ -87,6 +90,9 @@ test("search forgives spelling and finds a singer's own version", () => {
   assert.deepEqual(find("olivia"), ["Dalam Dhamma/Olivia Yunita"]);
   assert.deepEqual(find("terimakasih"), ["Terima Kasih/Lagu Buddhis"]);
   assert.deepEqual(find("dangdut"), []);
+  const sing = { key: "x", id: "k", title: "Dalam Dhamma", artist: "Papang Wi", text: "karaoke", karaoke: true };
+  assert.equal(searchSongs([sing], "dalam dhamma").length, 0);
+  assert.equal(searchSongs([sing], "karaoke dalam dhamma").length, 1);
   assert.deepEqual(find("  "), []);
 });
 
@@ -117,4 +123,27 @@ test("the December row keeps twenty songs, starts Buddhist and never bunches gen
   assert.match(row, /^b/);
   assert.doesNotMatch(row, /gg/);
   assert.equal(weave(list("b", 20), []).length, 20);
+});
+
+test("covers name the person covering, and the original stays first", () => {
+  const songs = buildSongs([
+    video("KASIH BUDDHA-MEICIE WIDJAJA (CHORD GITAR DESKRIPSI) SIGGIT DERMAWAN COVER", 900, "Buddhist Acoustic"),
+    video("LAGU BUDDHIS - KASIH BUDDHA - CIPT : JOKY - ( COVER : WILLIAM DHAMMANANDO )", 500, "William Dhammanando"),
+    video("[Lagu Buddhis] Kasih Buddha", 10),
+    video("BILA CINTA KASIH ADA Karaoke No Vocal", 5, "Eksan Ding"),
+    video("Judika - Mama Papa Larang Karaoke", 5, "Eksan Ding"),
+  ]);
+  const kasih = songs.find((song) => song.versions.length === 3);
+  assert.deepEqual(kasih?.versions.map((t) => t.artist), ["Lagu Buddhis", "Siggit Dermawan", "William Dhammanando"]);
+  assert.deepEqual(covers(songs).map((t) => t.artist), ["Siggit Dermawan"]);
+  assert.deepEqual(karaoke(songs).map((t) => t.title), ["Bila Cinta Kasih Ada"]);
+  assert.deepEqual(fromChannel(songs, "Lagu Buddhis").map((t) => t.title), ["Kasih Buddha"]);
+  const page = findSong(songs, kasih!.versions[1].id);
+  assert.equal(page?.others.length, 2);
+  assert.equal(findSong(songs, "missing"), undefined);
+});
+
+test("December keeps only Indonesian mother songs and 妈妈我爱你", () => {
+  const foreign = sources.decemberOnly.videos.filter((v) => v.language !== "id").map((v) => v.title);
+  assert.deepEqual(foreign, ["妈妈我爱你"]);
 });

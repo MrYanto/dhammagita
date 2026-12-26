@@ -20,29 +20,33 @@ export function findArtist(text: string): string | undefined {
 }
 
 const NOISE_IN_BRACKETS =
-  /lagu|song|official|lirik|liri[ck]|lyric|liryc|karaoke|kara\b|audio|video|\bhd\b|konser|concert|acc?oustic|akustik|minus|nyanyi|short|versi|cover|virtual|bahasa|metta voice|\bmv\b|remix|instrumental/i;
-const CREDIT = /\b(?:penyanyi|vokal|vocal|voc|vok|singer|cipt(?:a|aan)?|composer|syair|song\s*\.)\s*[.:]?\s*/i;
+  /lagu|song|official|lirik|liri[ck]|lyric|liryc|karaoke|kara\b|audio|video|\bhd\b|konser|concert|acc?oustic|akustik|minus|nyanyi|short|versi|cover|chord|virtual|bahasa|metta voice|\bmv\b|remix|instrumental/i;
+const CREDIT = /\b(?:penyanyi|vokal|vocal|voc|vok|singer|cip(?=[.:])|cipt(?:a|aan|akan(?=\.))?|composer|syair|song\s*\.)(?!\p{L})\s*[.:]?\s*/iu;
 const SINGER = /\b(?:penyanyi|vokal|vocal|voc|vok|singer)\b\s*[.:]?\s*(.+?)\s*(?=\bcipta?\b|[|#(]|$)/i;
 
 /** Phrases that describe the upload rather than the song. */
 const BOILERPLATE = [
   /\bvideo\s*(?:klip|lirik)\b/gi,
-  /\blagu\s+anak\s+buddh?ist?\b(?:\s+karya\b.*$)?/gi,
-  /\blagu\s*buddh?ist?\s+anak\b(?!\s+(?:yang|mandiri)\b)/gi,
-  /\blagu\s*buddh?ist?\s+(?:waisak|kathina|mandarin|jawa|terbaru|indonesia|versi)(?=\s*(?:[-–:|]|$|\d))/gi,
-  /\blagu\s*buddh?ist?\b/gi,
-  /\bbuddh?ist?\s+(?:youth\s+)?songs?a?\b/gi,
+  /\blagu\s+anak\s+budd?h?ist?\b(?:\s+karya\b.*$)?/gi,
+  /\blagu\s*budd?h?ist?\s+anak\b(?!\s+(?:yang|mandiri)\b)/gi,
+  /\blagu\s*budd?h?ist?\s+(?:waisak|kathina|mandarin|jawa|terbaru|indonesia|versi)(?=\s*(?:[-–:|]|$|\d))/gi,
+  /\blagu\s*budd?h?ist?\b/gi,
+  /(?:\bsiggit dermawan\s+)?\bcover(?:\s+by\b.*)?\W*$/gi,
+  /^\s*cover\b/gi,
+  /\bversi dengan lirik\b.*$/gi,
+  /\bbudd?h?ist?\s+(?:youth\s+)?songs?a?\b/gi,
   /\b(?:lirik|lyrics?)\s+lagu\b(?!\s+kasih)/gi,
-  /\b(?:karaoke(?:\s+version)?|minus[\s-]*one|musik dan lirik|teks(?: dan)? lirik(?: lagu)?|midi)\b/gi,
+  /\b(?:kara?oke\s+lagu\b(?!\s+kasih)|kara?oke(?:\s+version)?|minus[\s-]*one|musik dan lirik|teks(?: dan)? lirik(?: lagu)?|midi)\b/gi,
   /^\s*lirik\b|\blirik\s*$/gi,
   /\bfull\s+hd\b|\+\s*lyrics?\b/gi,
   /(?:\bI\s+)?\bofficial\b.*$/gi,
+  /-\s*(?:budd?h?ist?|terpopuler\b.*)\s*$/gi,
 ];
 
 const trimEdges = (text: string) =>
   text
     .replace(/\s+/g, " ")
-    .replace(/^[\s\-–—:|/.,"'“”]+|[\s\-–—:|/.,"“”]+$/g, "")
+    .replace(/^[\s\-–—:|/.,"'“”)]+|[\s\-–—:|/.,"“”(#+]+$/g, "")
     .trim();
 
 function cleanSegment(segment: string) {
@@ -55,6 +59,13 @@ function cleanSegment(segment: string) {
 const isLoud = (text: string) => text === text.toUpperCase() && /\p{Lu}{3}/u.test(text);
 const titleCase = (text: string) =>
   text.toLowerCase().replace(/(^|[\s(“"/-])(\p{L})/gu, (_, before, letter) => before + letter.toUpperCase());
+
+/** "KASIH BUDDHA-MEICIE WIDJAJA": a tight hyphen only counts when a known singer follows it. */
+function splitSinger(part: string) {
+  const at = part.lastIndexOf("-");
+  const after = plainText(part.slice(at + 1));
+  return at > 0 && artistAliases.some(({ alias }) => alias === after) ? [part.slice(0, at), part.slice(at + 1)] : [part];
+}
 
 /** "Indahnya Kasih Lawrence Anzela" names the singer without any separator. */
 function dropTrailingSinger(title: string) {
@@ -76,6 +87,7 @@ export type ParsedTitle = { title: string; artist?: string };
 export function parseTitle(raw: string, channelName: string): ParsedTitle {
   const text = raw
     .replace(/#[^\s#|]+|@\w+/g, " ")
+    .replace(/\b(?:lyrics?\s+)?no\s+vocal\b/gi, " ")
     .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{1F3FB}-\u{1F3FF}]/gu, " ")
     .replace(/[[({]([^\])}]*)[\])}]/g, (group, inner) => (NOISE_IN_BRACKETS.test(inner) ? " " : group));
 
@@ -90,10 +102,12 @@ export function parseTitle(raw: string, channelName: string): ParsedTitle {
       return !IGNORED_SEGMENTS.has(plain) && !isChannelName;
     });
 
-  const parts = (segments[0] ?? "").split(/\s+[-–—]\s+|\s+by\s+/i).map(trimEdges).filter(Boolean);
+  const parts = (segments[0] ?? "").split(/\s+[-–—]\s+|\s+by\s+/i).flatMap(splitSinger).map(trimEdges).filter(Boolean);
   // "Singer - Song" and "Song - Singer" both occur, so the known singers decide.
   const songParts = parts.filter((part) => !IGNORED_SEGMENTS.has(plainText(part)) && !findArtist(part) || part.split(" ").length > 8);
-  const title = fixSpelling(dropTrailingSinger(songParts[0] ?? parts[0] ?? ""));
+  const found = fixSpelling(dropTrailingSinger(songParts[0] ?? parts[0] ?? ""));
+  // One quotation mark left over from a removed credit looks like a mistake.
+  const title = found.split('"').length === 2 ? found.replace('"', "") : found;
   const singerPart = parts.find((part) => part !== title && findArtist(part));
 
   return {
