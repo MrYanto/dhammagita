@@ -4,6 +4,8 @@ Situs lagu Buddhis Indonesia bergaya Netflix. Lagu diambil otomatis dari YouTube
 
 ## Menjalankan
 
+Buat berkas `.env.local` berisi `YOUTUBE_API_KEY=` diikuti kunci YouTube Data API v3 milikmu. Berkas ini tidak ikut ke GitHub.
+
 ```bash
 npm install
 npm run dev
