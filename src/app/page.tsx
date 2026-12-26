@@ -1,10 +1,20 @@
-export default function Home() {
+import { Hero } from "@/components/hero";
+import { SongRow } from "@/components/song-row";
+import { getCatalog } from "@/lib/catalog";
+
+// Checked hourly so the theme changes on the right day; YouTube itself is asked once a day.
+export const revalidate = 3600;
+
+export default async function Home() {
+  const { today, rows } = await getCatalog();
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-      <h1 className="font-heading text-5xl text-primary">Dhammagita</h1>
-      <p className="max-w-sm text-muted-foreground">
-        Lagu-lagu Buddhis Indonesia, mengikuti kalender Buddhis. Sedang disiapkan.
-      </p>
+    <main className="flex-1 pb-16">
+      <Hero today={today} />
+      <div className="space-y-10 sm:space-y-12">
+        {rows.map((row) => (
+          <SongRow key={row.id} row={row} />
+        ))}
+      </div>
     </main>
   );
 }

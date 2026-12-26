@@ -1,0 +1,111 @@
+import sources from "../../data/sources.json" with { type: "json" };
+import { commonSpelling, plainText } from "./text.ts";
+
+const artistAliases = sources.artists.flatMap(({ name, aliases }) =>
+  [name, ...(aliases ?? [])].map((alias) => ({ name, alias: plainText(alias) })),
+);
+
+/** Finds the first known singer named in the text. */
+export function findArtist(text: string): string | undefined {
+  const haystack = ` ${plainText(text)} `;
+  let best: { name: string; at: number; length: number } | undefined;
+  for (const { name, alias } of artistAliases) {
+    const at = haystack.indexOf(` ${alias} `);
+    if (at < 0) continue;
+    if (!best || at < best.at || (at === best.at && alias.length > best.length)) {
+      best = { name, at, length: alias.length };
+    }
+  }
+  return best?.name;
+}
+
+const NOISE_IN_BRACKETS =
+  /lagu|song|official|lirik|liri[ck]|lyric|liryc|karaoke|kara\b|audio|video|\bhd\b|konser|concert|acc?oustic|akustik|minus|nyanyi|short|versi|cover|virtual|bahasa|metta voice|\bmv\b|remix|instrumental/i;
+const CREDIT = /\b(?:penyanyi|vokal|vocal|voc|vok|singer|cipt(?:a|aan)?|composer|syair|song\s*\.)\s*[.:]?\s*/i;
+const SINGER = /\b(?:penyanyi|vokal|vocal|voc|vok|singer)\b\s*[.:]?\s*(.+?)\s*(?=\bcipta?\b|[|#(]|$)/i;
+
+/** Phrases that describe the upload rather than the song. */
+const BOILERPLATE = [
+  /\bvideo\s*(?:klip|lirik)\b/gi,
+  /\blagu\s+anak\s+buddh?ist?\b(?:\s+karya\b.*$)?/gi,
+  /\blagu\s*buddh?ist?\s+anak\b(?!\s+(?:yang|mandiri)\b)/gi,
+  /\blagu\s*buddh?ist?\s+(?:waisak|kathina|mandarin|jawa|terbaru|indonesia|versi)(?=\s*(?:[-–:|]|$|\d))/gi,
+  /\blagu\s*buddh?ist?\b/gi,
+  /\bbuddh?ist?\s+(?:youth\s+)?songs?a?\b/gi,
+  /\b(?:lirik|lyrics?)\s+lagu\b(?!\s+kasih)/gi,
+  /\b(?:karaoke(?:\s+version)?|minus[\s-]*one|musik dan lirik|teks(?: dan)? lirik(?: lagu)?|midi)\b/gi,
+  /^\s*lirik\b|\blirik\s*$/gi,
+  /\bfull\s+hd\b|\+\s*lyrics?\b/gi,
+  /(?:\bI\s+)?\bofficial\b.*$/gi,
+];
+
+const trimEdges = (text: string) =>
+  text
+    .replace(/\s+/g, " ")
+    .replace(/^[\s\-–—:|/.,"'“”]+|[\s\-–—:|/.,"“”]+$/g, "")
+    .trim();
+
+function cleanSegment(segment: string) {
+  const credit = CREDIT.exec(segment);
+  let text = credit ? segment.slice(0, credit.index) : segment;
+  for (const pattern of BOILERPLATE) text = text.replace(pattern, " ");
+  return trimEdges(text);
+}
+
+const isLoud = (text: string) => text === text.toUpperCase() && /\p{Lu}{3}/u.test(text);
+const titleCase = (text: string) =>
+  text.toLowerCase().replace(/(^|[\s(“"/-])(\p{L})/gu, (_, before, letter) => before + letter.toUpperCase());
+
+/** "Indahnya Kasih Lawrence Anzela" names the singer without any separator. */
+function dropTrailingSinger(title: string) {
+  for (const { alias } of artistAliases) {
+    if (!alias.includes(" ") || !plainText(title).endsWith(` ${alias}`)) continue;
+    return title.split(" ").slice(0, -alias.split(" ").length).join(" ");
+  }
+  return title;
+}
+
+const fixSpelling = (title: string) =>
+  Object.entries(sources.titleFixes).reduce((text, [wrong, right]) => text.replace(wrong, right), title);
+
+const IGNORED_SEGMENTS = new Set(["", "indonesia", "bahasa jawa", "sadhu", "lirik", "terbaru", "live"]);
+
+export type ParsedTitle = { title: string; artist?: string };
+
+/** The title is empty when nothing but tags and channel names was left. */
+export function parseTitle(raw: string, channelName: string): ParsedTitle {
+  const text = raw
+    .replace(/#[^\s#|]+|@\w+/g, " ")
+    .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{1F3FB}-\u{1F3FF}]/gu, " ")
+    .replace(/[[({]([^\])}]*)[\])}]/g, (group, inner) => (NOISE_IN_BRACKETS.test(inner) ? " " : group));
+
+  const credited = SINGER.exec(text)?.[1];
+  const channel = plainText(channelName);
+  const segments = text
+    .split(/\s*(?:\|+|\/\/+)\s*/)
+    .map(cleanSegment)
+    .filter((segment) => {
+      const plain = plainText(segment);
+      const isChannelName = plain.startsWith(channel) && !/\s[-–—]\s/.test(segment);
+      return !IGNORED_SEGMENTS.has(plain) && !isChannelName;
+    });
+
+  const parts = (segments[0] ?? "").split(/\s+[-–—]\s+|\s+by\s+/i).map(trimEdges).filter(Boolean);
+  // "Singer - Song" and "Song - Singer" both occur, so the known singers decide.
+  const songParts = parts.filter((part) => !IGNORED_SEGMENTS.has(plainText(part)) && !findArtist(part) || part.split(" ").length > 8);
+  const title = fixSpelling(dropTrailingSinger(songParts[0] ?? parts[0] ?? ""));
+  const singerPart = parts.find((part) => part !== title && findArtist(part));
+
+  return {
+    title: isLoud(title) ? titleCase(title) : title,
+    artist: findArtist(credited ?? "") ?? (singerPart && findArtist(singerPart)) ?? findArtist(raw),
+  };
+}
+
+/** Same song, different spelling: "Di Balik Dukkha" and "Dibalik Duka" share one key. */
+export function songKey(title: string): string {
+  return commonSpelling(title.replace(/\b(?:karaoke|minus one?|acc?oustic|akustik)\b/gi, " "))
+    .replace(/^lagu (?!kasih)/, "")
+    .replace(/\s+/g, "")
+    .replace(/(.)\1+/gu, "$1");
+}

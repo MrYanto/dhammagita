@@ -1,4 +1,5 @@
 import sources from "../../data/sources.json" with { type: "json" };
+import { foldText } from "./text.ts";
 
 export type Channel = {
   id: string;
@@ -12,14 +13,11 @@ export type Channel = {
 export const channels = sources.channels as Channel[];
 const { filter } = sources;
 
-const normalize = (text: string) =>
-  text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
-
 /** Whole-word match, so "gatha" does not hit "Tathagatha". CJK has no word breaks. */
-function hasTerm(title: string, terms: string[]) {
-  const text = normalize(title);
+export function hasTerm(title: string, terms: string[]) {
+  const text = foldText(title);
   return terms.some((raw) => {
-    const term = normalize(raw);
+    const term = foldText(raw);
     if (/\p{Script=Han}/u.test(term)) return text.includes(term);
     const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "u").test(text);
