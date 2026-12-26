@@ -31,7 +31,7 @@ const getVideosFor = unstable_cache(
     const videos = await getVideos([...new Set([chosen, ...uploads, ...found].flat())]);
     return videos.filter((video) => video.playable);
   },
-  ["videos-v4"],
+  ["videos-v3"],
   { revalidate: DAY_SECONDS },
 );
 
