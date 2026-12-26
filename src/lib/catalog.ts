@@ -18,22 +18,48 @@ export function toCard(track: Track): CardSong {
   return { id: track.id, title: track.title, artist: label + track.artist };
 }
 
-/** Everything YouTube is asked for, kept for a day so all pages share one refresh. */
-const getVideosFor = unstable_cache(
-  async (theme: ThemeId) => {
-    const { umum, anak, cover, karaoke, modern, [theme]: themed } = sources.keywords;
+const cachedForADay = { revalidate: DAY_SECONDS };
+
+/** The songs of every trusted channel. */
+const getChannelIds = unstable_cache(
+  async () => {
     const playlists = channels.flatMap((channel) => channel.playlists ?? [uploadsPlaylist(channel.id)]);
-    const chosen = channels.flatMap((channel) => channel.videos ?? []);
-    const [uploads, found] = await Promise.all([
-      mapLimit(playlists, 8, getPlaylistIds),
-      mapLimit([...umum, ...anak, ...cover, ...karaoke, ...modern, ...themed], 4, searchIds),
-    ]);
-    const videos = await getVideos([...new Set([chosen, ...uploads, ...found].flat())]);
-    return videos.filter((video) => video.playable);
+    const uploads = await mapLimit(playlists, 8, getPlaylistIds);
+    return [...channels.flatMap((channel) => channel.videos ?? []), ...uploads.flat()];
   },
-  ["videos-v3"],
-  { revalidate: DAY_SECONDS },
+  ["channel-ids", JSON.stringify(sources.channels)],
+  cachedForADay,
 );
+
+const search = unstable_cache(searchIds, ["search"], cachedForADay);
+
+/**
+ * Searching has a small daily quota. When it is used up the channels alone still fill
+ * the site, and because the failure is not cached the search is tried again later.
+ */
+async function trySearch(query: string) {
+  try {
+    return await search(query);
+  } catch (error) {
+    console.warn(`Search skipped: ${error}`);
+    return [];
+  }
+}
+
+const getDetails = unstable_cache(
+  async (ids: string[]) => (await getVideos(ids)).filter((video) => video.playable),
+  ["details"],
+  cachedForADay,
+);
+
+async function getVideosFor(theme: ThemeId) {
+  const { umum, anak, cover, karaoke, modern, [theme]: themed } = sources.keywords;
+  const [uploads, found] = await Promise.all([
+    getChannelIds(),
+    mapLimit([...umum, ...anak, ...cover, ...karaoke, ...modern, ...themed], 4, trySearch),
+  ]);
+  return getDetails([...new Set([...uploads, ...found.flat()])]);
+}
 
 const getSongs = cache(async (theme: ThemeId) => buildSongs(await getVideosFor(theme)));
 
@@ -96,9 +122,14 @@ function buildRows({ today, songs, december }: Awaited<ReturnType<typeof getMont
   ].filter(({ songs }) => songs.length > 0);
 }
 
+/** Every row with all of its songs. */
+export async function getFullRows(now = new Date()) {
+  return buildRows(await getMonth(now), now, Infinity);
+}
+
 /** The complete list behind a home page row. */
 export async function getList(id: string, now = new Date()): Promise<Row | undefined> {
-  return buildRows(await getMonth(now), now, Infinity).find((row) => row.id === id);
+  return (await getFullRows(now)).find((row) => row.id === id);
 }
 
 export async function getCatalog(now = new Date()) {

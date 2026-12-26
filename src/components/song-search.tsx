@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { SongGrid } from "@/components/song-grid";
@@ -8,13 +8,16 @@ import { Button } from "@/components/ui/button";
 import type { SearchSong } from "@/lib/rows";
 import { searchSongs } from "@/lib/search";
 
-const LIMIT = 60;
+const PAGE_SIZE = 60;
+const arrow = "size-12 rounded-full [&_svg:not([class*='size-'])]:size-6";
 
 export function SongSearch({ suggestions }: { suggestions: string[] }) {
   const [songs, setSongs] = useState<SearchSong[]>();
   const [failed, setFailed] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  const [startQuery] = useState(useSearchParams().get("q") ?? "");
+  const params = useSearchParams();
+  const [startQuery] = useState(params.get("q") ?? "");
+  const [page, setPageState] = useState(Math.max(1, Number.parseInt(params.get("halaman") ?? "", 10) || 1));
   const [query, setQueryState] = useState(startQuery);
   const deferred = useDeferredValue(query);
 
@@ -25,21 +28,32 @@ export function SongSearch({ suggestions }: { suggestions: string[] }) {
       .catch(() => setFailed(true));
   }, []);
 
-  // The address keeps the words, so going back from a song page brings the results back.
-  const setQuery = (value: string) => {
+  // The address keeps the words and the page, so going back from a song page brings the results back.
+  const show = (value: string, nextPage: number) => {
     setQueryState(value);
-    window.history.replaceState(null, "", value ? `/cari?q=${encodeURIComponent(value)}` : "/cari");
+    setPageState(nextPage);
+    const address = new URLSearchParams(value ? { q: value } : {});
+    if (nextPage > 1) address.set("halaman", String(nextPage));
+    window.history.replaceState(null, "", address.size > 0 ? `/cari?${address}` : "/cari");
+  };
+  const setQuery = (value: string) => show(value, 1);
+  const turnTo = (nextPage: number) => {
+    show(query, nextPage);
+    window.scrollTo({ top: 0 });
   };
 
   const found = useMemo(() => searchSongs(songs ?? [], deferred), [songs, deferred]);
-  const results = found.slice(0, LIMIT);
+  const pages = Math.max(1, Math.ceil(found.length / PAGE_SIZE));
+  const current = Math.min(page, pages);
+  const start = (current - 1) * PAGE_SIZE;
+  const end = Math.min(start + PAGE_SIZE, found.length);
   const typed = deferred.trim() !== "";
 
   let status = "";
   if (failed) status = "Daftar lagu gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman ini.";
   else if (typed && !songs) status = "Memuat daftar lagu…";
-  else if (typed && results.length === 0) status = `Tidak ada lagu yang cocok dengan “${deferred.trim()}”. Coba kata yang lebih pendek.`;
-  else if (typed) status = found.length > LIMIT ? `${LIMIT} dari ${found.length} lagu` : `${found.length} lagu`;
+  else if (typed && found.length === 0) status = `Tidak ada lagu yang cocok dengan “${deferred.trim()}”. Coba kata yang lebih pendek.`;
+  else if (typed) status = pages > 1 ? `Lagu ${start + 1}–${end} dari ${found.length}` : `${found.length} lagu`;
 
   return (
     <>
@@ -80,7 +94,18 @@ export function SongSearch({ suggestions }: { suggestions: string[] }) {
         </div>
       )}
       <p role="status" className="mt-6 text-sm text-muted-foreground">{status}</p>
-      <SongGrid songs={results} className="mt-4" />
+      <SongGrid songs={found} start={start} end={end} className="mt-4" />
+      {pages > 1 && (
+        <nav aria-label="Halaman hasil" className="mt-10 flex items-center justify-center gap-4">
+          <Button variant="secondary" aria-label="Halaman sebelumnya" disabled={current === 1} onClick={() => turnTo(current - 1)} className={arrow}>
+            <ChevronLeft />
+          </Button>
+          <span className="text-sm text-muted-foreground">Halaman {current} dari {pages}</span>
+          <Button variant="secondary" aria-label="Halaman berikutnya" disabled={current === pages} onClick={() => turnTo(current + 1)} className={arrow}>
+            <ChevronRight />
+          </Button>
+        </nav>
+      )}
     </>
   );
 }
