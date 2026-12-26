@@ -1,11 +1,13 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
+import { DhammaWheel } from "@/components/dhamma-wheel";
 
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-20 border-b border-border/60 bg-background/95">
       <div className="flex h-16 items-center justify-between gap-4 px-4 sm:px-8">
-        <Link href="/" className="rounded-md font-heading text-2xl text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+        <Link href="/" className="flex items-center gap-2 rounded-md font-heading text-2xl text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+          <DhammaWheel className="size-7 shrink-0" />
           Dhammagita
         </Link>
         <Link
