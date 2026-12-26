@@ -1,0 +1,69 @@
+{
+  "sources": {
+    "skb-2027": {
+      "name": "SKB 3 Menteri tentang Hari Libur Nasional dan Cuti Bersama 2027",
+      "url": "https://www.setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2027/",
+      "official": true
+    },
+    "hol-2027": {
+      "name": "Handful of Leaves, Buddhist Calendar 2027 (uposatha mengikuti kalender Theravada Thailand)",
+      "url": "https://handfulofleaves.life/buddhist-calendar-2027/",
+      "official": false
+    }
+  },
+  "themes": {
+    "metta": { "title": "Metta", "subtitle": "Cinta kasih untuk semua makhluk" },
+    "magha-puja": { "title": "Magha Puja", "subtitle": "Mengenang berkumpulnya 1.250 Arahat" },
+    "karuna": { "title": "Karuna", "subtitle": "Welas asih kepada yang menderita" },
+    "menyambut-waisak": { "title": "Menyambut Waisak", "subtitle": "Menyiapkan hati menuju Hari Waisak" },
+    "waisak": { "title": "Waisak", "subtitle": "Kelahiran, Penerangan Sempurna, dan Parinibbana" },
+    "dana-karma-baik": { "title": "Dana dan Karma Baik", "subtitle": "Menanam kebajikan setiap hari" },
+    "asadha": { "title": "Asadha", "subtitle": "Mengenang khotbah pertama Sang Buddha" },
+    "ulambana": { "title": "Ulambana", "subtitle": "Mengenang dan mendoakan leluhur" },
+    "dhamma-kebijaksanaan": { "title": "Dhamma dan Kebijaksanaan", "subtitle": "Lagu untuk direnungkan" },
+    "kathina": { "title": "Kathina", "subtitle": "Berdana kepada Sangha" },
+    "syukur": { "title": "Syukur", "subtitle": "Berterima kasih atas berkah kehidupan" },
+    "bakti-orang-tua": { "title": "Bakti kepada Orang Tua", "subtitle": "Untuk Mama, Papa, dan Hari Ibu" }
+  },
+  "monthlyThemes": {
+    "1": "metta",
+    "2": "magha-puja",
+    "3": "karuna",
+    "4": "menyambut-waisak",
+    "5": "waisak",
+    "6": "dana-karma-baik",
+    "7": "asadha",
+    "8": "ulambana",
+    "9": "dhamma-kebijaksanaan",
+    "10": "kathina",
+    "11": "syukur",
+    "12": "bakti-orang-tua"
+  },
+  "events": [
+    { "name": "Magha Puja", "theme": "magha-puja", "start": "2027-02-21", "end": "2027-02-21", "source": "hol-2027", "provisional": true },
+    { "name": "Hari Raya Waisak 2571 BE", "theme": "waisak", "start": "2027-05-20", "end": "2027-05-20", "source": "skb-2027", "provisional": false },
+    { "name": "Asadha Puja", "theme": "asadha", "start": "2027-07-18", "end": "2027-07-18", "source": "hol-2027", "provisional": true },
+    { "name": "Ulambana", "theme": "ulambana", "start": "2027-08-16", "end": "2027-08-16", "source": "hol-2027", "provisional": true },
+    {
+      "name": "Masa Kathina",
+      "theme": "kathina",
+      "start": "2027-10-16",
+      "end": "2027-11-13",
+      "source": "hol-2027",
+      "provisional": true,
+      "note": "Dihitung dari akhir Vassa (15 Okt) sampai purnama berikutnya (13 Nov). Setiap vihara memilih harinya sendiri."
+    }
+  ],
+  "uposatha": {
+    "source": "hol-2027",
+    "provisional": true,
+    "fullMoon": [
+      "2027-01-22", "2027-02-21", "2027-03-22", "2027-04-21", "2027-05-20", "2027-06-19",
+      "2027-07-18", "2027-08-17", "2027-09-15", "2027-10-15", "2027-11-13", "2027-12-13"
+    ],
+    "newMoon": [
+      "2027-01-07", "2027-02-06", "2027-03-07", "2027-04-06", "2027-05-05", "2027-06-04", "2027-07-03",
+      "2027-08-02", "2027-08-31", "2027-09-30", "2027-10-29", "2027-11-28", "2027-12-27"
+    ]
+  }
+}

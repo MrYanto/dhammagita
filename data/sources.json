@@ -1,0 +1,76 @@
+{
+  "channels": [
+    { "id": "UCxifF3fZZWtez9vc3FPEPUg", "name": "Lagu Buddhis", "mode": "khusus" },
+    { "id": "UCP_a7OLWjsFHecToConaqxg", "name": "Namaste Music Indonesia", "mode": "khusus" },
+    { "id": "UCCvSSxEJTp_d-wCvJcwctxQ", "name": "Sasana Dhamma Channel", "mode": "khusus" },
+    { "id": "UCUZjV_UlXNoj1d0laeog40Q", "name": "LaBu", "mode": "khusus" },
+    { "id": "UC-18mjczrjLn9OwU_mB5uYA", "name": "Ehipassiko Channel", "mode": "khusus" },
+    { "id": "UCNCdPJDM4K4DQquEfJme_4w", "name": "Huniyady", "mode": "khusus" },
+    { "id": "UC5NJC0hJWk78eAoOTfu9MPA", "name": "Joky Production Official", "mode": "khusus" },
+    { "id": "UCrNwQ2oxnnuW3wV1sKgd9MQ", "name": "Symphony of Dhamma", "mode": "khusus" },
+    { "id": "UCjG6Mru2_xqr13L46l2Aqjg", "name": "Cici Metta", "mode": "khusus", "anak": true },
+    { "id": "UCnhcxCImCtS5w78UiV-TPKQ", "name": "Buddha Vision", "mode": "campuran", "wajib": ["lagu buddhis"] },
+    { "id": "UC6l1Al4KNcLTkKEFyzdTpMQ", "name": "LW Talks", "mode": "campuran", "wajib": ["lagu buddhis", "lagu buddhist"] },
+    { "id": "UCM_fhUL3AzNRkiZPu9lNDTQ", "name": "AksaraArt97", "mode": "campuran", "wajib": ["lagu", "song"] },
+    { "id": "UCPWRWtdVVg1F_7x1iVItU-w", "name": "Dhammagavesi Youth", "mode": "campuran", "wajib": ["music video", "live session"] },
+    { "id": "UCpHf0DVH0aPRI7eQGreDG-g", "name": "Buddhis Media", "mode": "campuran", "wajib": ["lagu buddhis", "buddhist song", "buddhist songs"] },
+    { "id": "UCy3FSPRHfge1t2QvIinaX9A", "name": "Nada Seroja", "mode": "campuran", "wajib": ["lagu", "song"] },
+    { "id": "UCrIyRL62aIKHrGKU-eNcdNQ", "name": "Bang Gats", "mode": "campuran", "wajib": ["lagu buddhis"] },
+    { "id": "UCv4DimdykYjhEja1iVn3kzA", "name": "Buddhis Playlist", "mode": "campuran", "wajib": ["lagu buddhis"] },
+    { "id": "UC2CByk5736DhALQb6v9Y46g", "name": "Wieguan MBM", "mode": "campuran", "wajib": ["lagu buddhis"] },
+    { "id": "UCH_QFvtFlDVTuO7fT22QOIA", "name": "Alysse Chan", "mode": "campuran", "wajib": ["lagu buddhis"] },
+    { "id": "UCQmlboEkxBw6aV0a8GxQRSg", "name": "Putera Pangestu", "mode": "campuran", "wajib": ["cipt", "penyanyi", "singer"] }
+  ],
+  "keywords": {
+    "umum": ["lagu buddhis", "lagu buddhis indonesia", "lagu buddhis terbaru"],
+    "anak": ["lagu buddhis anak", "lagu sekolah minggu buddha"],
+    "metta": ["lagu buddhis metta", "lagu buddhis cinta kasih"],
+    "magha-puja": ["lagu buddhis magha puja"],
+    "karuna": ["lagu buddhis karuna", "lagu buddhis kasih buddha"],
+    "menyambut-waisak": ["lagu buddhis menyambut waisak", "lagu kelahiran buddha gotama"],
+    "waisak": ["lagu waisak", "lagu buddhis malam suci waisak"],
+    "dana-karma-baik": ["lagu buddhis dana paramita", "lagu buddhis karma baik"],
+    "asadha": ["lagu buddhis asadha"],
+    "ulambana": ["lagu buddhis ulambana", "lagu buddhis pelimpahan jasa"],
+    "dhamma-kebijaksanaan": ["lagu buddhis dalam dhamma", "lagu buddhis untuk direnungi"],
+    "kathina": ["lagu buddhis kathina", "lagu buddhis sanghadana"],
+    "syukur": ["lagu buddhis terima kasih sang buddha", "lagu buddhis berkah"],
+    "bakti-orang-tua": ["lagu buddhis mama", "lagu buddhis orang tua", "lagu buddhis ayah"]
+  },
+  "filter": {
+    "durationSeconds": { "min": 60, "max": 900 },
+    "buddhistTerms": [
+      "buddhis", "buddhist", "buddha", "budha", "buddhism", "dhamma", "dharma", "sangha", "sanghadana",
+      "waisak", "vesak", "asadha", "asalha", "kathina", "magha", "ulambana", "ullambana",
+      "metta", "karuna", "mudita", "upekkha", "paramita", "paramitta", "vihara", "bodhi", "bodhicitta",
+      "bodhisattva", "bodhisatta", "tiratana", "siddhartha", "siddharta", "gotama", "gautama", "ehipassiko", "tisarana", "triratna",
+      "parinibbana", "nibbana", "bhikkhu", "bhante", "avalokitesvara", "borobudur"
+    ],
+    "blockedTerms": [
+      "ceramah", "dhammatalk", "dhamma talk", "podcast", "cerita", "kisah", "film", "profile", "profil",
+      "review", "tutorial", "live streaming", "upacara", "retreat", "peresmian", "apresiasi", "flashback",
+      "kumpulan", "full album", "nonstop", "playlist lagu", "full segment", "best of",
+      "paritta", "sutta", "sutra", "mantra", "chant", "chanting", "dharani", "gatha", "sadhana", "homa",
+      "om mani padme hum", "nian fo", "amitabha", "amituofo", "namo kwan se im", "reciting", "wacana pali",
+      "trinabi", "tridharma", "mandala", "long life prayer", "rinpoche", "tantra", "tantrayana", "vajrayana", "zhenfo", "lian sheng", "tbsn", "真佛",
+      "imlek", "chinese new year", "新年", "xin nian", "xinnian", "shorts", "shortvideo", "konser eliminasi"
+    ],
+    "demotedTerms": ["karaoke", "minus one", "instrumental", "no vocal", "midi"],
+    "childTerms": ["anak", "sekolah minggu", "smb", "nyanyi kecil"]
+  },
+  "decemberOnly": {
+    "month": 12,
+    "note": "Lagu umum tentang ibu. Hanya tampil di Musik Bulan Ini bulan Desember, tidak di baris lain atau pencarian.",
+    "videos": [
+      { "id": "GMsM1nujOhw", "title": "Cinta Untuk Mama", "artist": "Kenny", "language": "id" },
+      { "id": "pcia7haAIa8", "title": "Ibu", "artist": "Iwan Fals", "language": "id" },
+      { "id": "Jz3xI5EZmY4", "title": "Bunda", "artist": "Potret", "language": "id" },
+      { "id": "Vv1hdXTdItA", "title": "Kasih Ibu", "artist": "AG Suryaputra", "language": "id" },
+      { "id": "KO8An7DQtnU", "title": "妈妈我爱你", "artist": "李昕融", "language": "zh" },
+      { "id": "RmSyJoIvC80", "title": "世上只有妈妈好", "artist": "Stars Kingdom", "language": "zh" },
+      { "id": "_B8RaLCNUZw", "title": "聽媽媽的話", "artist": "周杰倫 Jay Chou", "language": "zh" },
+      { "id": "i6ZLtqoDE4k", "title": "魯冰花", "artist": "曾淑勤", "language": "zh" },
+      { "id": "fBUDiMrEwZE", "title": "A Song For Mama", "artist": "Boyz II Men", "language": "en" }
+    ]
+  }
+}
