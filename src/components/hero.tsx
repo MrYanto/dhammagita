@@ -3,7 +3,7 @@ import { PlayAllButton } from "@/components/play-all-button";
 import type { calendarFor } from "@/lib/calendar";
 import type { CardSong } from "@/lib/rows";
 
-export function Hero({ today, songs }: { today: ReturnType<typeof calendarFor>; songs: CardSong[] }) {
+export function Hero({ today, songs, partial }: { today: ReturnType<typeof calendarFor>; songs: CardSong[]; partial: boolean }) {
   return (
     <section className="relative overflow-hidden px-4 pt-14 pb-12 sm:px-8 sm:pt-24 sm:pb-20">
       <Lotus className="pointer-events-none absolute -right-28 bottom-0 w-[32rem] text-primary/15 sm:right-0 sm:w-[44rem] sm:text-primary/25" />
@@ -29,7 +29,7 @@ export function Hero({ today, songs }: { today: ReturnType<typeof calendarFor>; 
             )}
           </ul>
         )}
-        {songs.length > 0 && <PlayAllButton songs={songs} className="mt-7 h-12 px-6 text-base" />}
+        {songs.length > 0 && <PlayAllButton songs={songs} partial={partial} className="mt-7 h-12 px-6 text-base" />}
       </div>
     </section>
   );

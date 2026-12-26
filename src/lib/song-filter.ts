@@ -10,6 +10,8 @@ export type Channel = {
   anak?: boolean;
   /** Read these playlists instead of every upload, for channels that also post talks. */
   playlists?: string[];
+  /** Single videos to include, for channels with hardly any songs. */
+  videos?: string[];
   /** The performer, for channels whose titles name the original singer. */
   artis?: string;
 };

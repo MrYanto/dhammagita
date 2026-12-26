@@ -3,8 +3,7 @@
 import { Search, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { usePlayer } from "@/components/player";
-import { SongCard } from "@/components/song-card";
+import { SongGrid } from "@/components/song-grid";
 import { Button } from "@/components/ui/button";
 import type { SearchSong } from "@/lib/rows";
 import { searchSongs } from "@/lib/search";
@@ -14,7 +13,6 @@ const LIMIT = 60;
 export function SongSearch({ suggestions }: { suggestions: string[] }) {
   const [songs, setSongs] = useState<SearchSong[]>();
   const [failed, setFailed] = useState(false);
-  const { play } = usePlayer();
   const input = useRef<HTMLInputElement>(null);
   const [startQuery] = useState(useSearchParams().get("q") ?? "");
   const [query, setQueryState] = useState(startQuery);
@@ -82,13 +80,7 @@ export function SongSearch({ suggestions }: { suggestions: string[] }) {
         </div>
       )}
       <p role="status" className="mt-6 text-sm text-muted-foreground">{status}</p>
-      <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] sm:gap-x-4">
-        {results.map((song, index) => (
-          <li key={song.id}>
-            <SongCard song={song} onPlay={() => play(results, index)} />
-          </li>
-        ))}
-      </ul>
+      <SongGrid songs={results} className="mt-4" />
     </>
   );
 }

@@ -26,7 +26,12 @@
     { "id": "UCVUj6Fndn7swRlTqMRtKGzQ", "name": "Dharmakirana", "mode": "campuran", "wajib": ["lagu buddhis"] },
     { "id": "UCwP7f76Xez3j3y2pDxvcLHA", "name": "Papang Wi", "mode": "campuran", "wajib": ["lagu buddhis", "lagu budhis", "lagubuddhis"] },
     { "id": "UC7lU2V_pAmdrfFd-AW0itjA", "name": "Yan Gn", "mode": "campuran", "wajib": ["karaoke version"] },
-    { "id": "UCIpzZ6rVuPhbXOpmMAMSTBQ", "name": "Eksan Ding", "mode": "campuran", "wajib": ["kami memuja", "bila cinta kasih ada", "ayahku sahabatku", "harumnya kebajikan", "malam suci waisak", "kasih mama", "ehipassiko"] }
+    { "id": "UCIpzZ6rVuPhbXOpmMAMSTBQ", "name": "Eksan Ding", "mode": "campuran", "wajib": ["kami memuja", "bila cinta kasih ada", "ayahku sahabatku", "harumnya kebajikan", "malam suci waisak", "kasih mama", "ehipassiko"] },
+    { "id": "UCzyXI3QTW9CuJh8BzAVaY9w", "name": "Sabda Dharma", "mode": "khusus", "playlists": [] },
+    { "id": "UCqeRP0CAUddS5zJ2DxWVNPQ", "name": "True Direction", "mode": "khusus" },
+    { "id": "UCtBOmjEqjeZK1U6tTBB8NIQ", "name": "Irvyn Wongso", "mode": "campuran", "wajib": ["semoga semua hidup berbahagia", "i am home", "dhamma is my way", "beautiful heart peaceful mind", "karena semua kan berlalu", "sang tiratana", "malam suci waisak", "akhir dari semua dukkha", "mari melangkah", "just breathe", "captain of my own"] },
+    { "id": "UCDTEYVs4NaWlch-kG2jc15A", "name": "Sadhu United", "mode": "campuran", "wajib": ["kalyanamitta", "joyful in vesakh", "joyful vesak", "nibbana", "gapai bahagia", "alokadipa", "we are one", "let's speak up", "jalan mulia", "ku yakin kau bisa"] },
+    { "id": "UCSFqX_jP4fQNrMV83RU-Zww", "name": "Young Buddhist Association", "mode": "campuran", "playlists": [], "videos": ["JI8nJxQp4R4"], "wajib": ["damai waisak"] }
   ],
   "blockedChannels": [
     { "id": "UCy3FSPRHfge1t2QvIinaX9A", "name": "Nada Seroja" },
@@ -129,9 +134,10 @@
   ],
   "playlists": {
     "channels": ["Buddhist Worship", "Lagu Buddhis", "Namaste Music Indonesia", "Buddha Vision"],
-    "singers": ["Maurieen"]
+    "singers": ["Maurieen"],
+    "modern": ["Buddhist Worship", "Irvyn Wongso", "True Direction", "Sadhu United", "Young Buddhist Association", "Sabda Dharma"]
   },
-  "titleFixes": { "Hurumnya": "Harumnya" },
+  "titleFixes": { "Hurumnya": "Harumnya", " (OST Vesak Festival 2026) feat. PMVRSA": "" },
   "themeTerms": {
     "metta": ["metta", "cinta", "lagu kasih", "kasih buddha", "kasih sang buddha", "kasih dunia", "indahnya kasih", "berbagi kasih", "brahma vihara"],
     "magha-puja": ["magha", "ovada patimokha", "ovada patimokkha", "arahat"],
@@ -149,6 +155,7 @@
   "themeFallback": { "magha-puja": "dhamma-kebijaksanaan", "ulambana": "bakti-orang-tua" },
   "keywords": {
     "karaoke": ["lagu buddhis karaoke"],
+    "modern": ["lagu buddhis Sabda Dharma"],
     "cover": ["cover lagu buddhis cipt joky vihara", "lagu buddhis cover akustik"],
     "umum": ["lagu buddhis", "lagu buddhis indonesia", "lagu buddhis terbaru"],
     "anak": ["lagu buddhis anak", "lagu sekolah minggu buddha"],
@@ -176,7 +183,7 @@
     ],
     "blockedTerms": [
       "ceramah", "coming soon", "cuplikan", "kegiatan mengajar", "drama", "populer", "dhammatalk", "dhamma talk", "podcast", "cerita", "kisah", "film", "profile", "profil",
-      "review", "tutorial", "live streaming", "upacara", "retreat", "peresmian", "apresiasi", "flashback",
+      "review", "tutorial", "live streaming", "live concert", "live performance", "teaser", "highlight", "behind the scene", "trying to sing", "dirumahaja", "terima kasih 2021", "upacara", "retreat", "peresmian", "apresiasi", "flashback",
       "kumpulan", "full album", "nonstop", "playlist lagu", "full segment", "best of",
       "paritta", "sutta", "sutra", "mantra", "chant", "chanting", "dharani", "gatha", "sadhana", "homa", "namo tassa", "fo zan", "musik relaksasi", "gong xi fa cai", "imee ooi",
       "om mani padme hum", "nian fo", "amitabha", "amituofo", "namo kwan se im", "reciting", "wacana pali",
@@ -190,11 +197,12 @@
     "month": 12,
     "note": "Lagu umum tentang ibu. Hanya tampil di Musik Bulan Ini bulan Desember, tidak di baris lain atau pencarian.",
     "videos": [
-      { "id": "GMsM1nujOhw", "title": "Cinta Untuk Mama", "artist": "Kenny", "language": "id" },
+      { "id": "jPtCvxYqZAA", "title": "Cinta Untuk Mama", "artist": "Kenny", "language": "id" },
+      { "id": "_P-iWzkgEe4", "title": "Cinta Untuk Mama", "artist": "Kenny", "language": "id", "karaoke": true },
       { "id": "pcia7haAIa8", "title": "Ibu", "artist": "Iwan Fals", "language": "id" },
       { "id": "Jz3xI5EZmY4", "title": "Bunda", "artist": "Potret", "language": "id" },
       { "id": "Vv1hdXTdItA", "title": "Kasih Ibu", "artist": "AG Suryaputra", "language": "id" },
-      { "id": "KO8An7DQtnU", "title": "妈妈我爱你", "artist": "李昕融", "language": "zh" }
+      { "id": "Nb61vStk0Fs", "title": "妈妈我爱你", "artist": "李昕融", "language": "zh" }
     ]
   }
 }

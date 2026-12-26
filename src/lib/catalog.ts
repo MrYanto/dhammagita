@@ -4,10 +4,10 @@ import calendar from "../../data/events.json" with { type: "json" };
 import sources from "../../data/sources.json" with { type: "json" };
 import { calendarFor } from "./calendar.ts";
 import {
-  buildSongs, childrenSongs, covers, findSong, forTheme, fromChannel, karaoke, matchesTheme, newest, popular,
+  buildSongs, childrenSongs, covers, findSong, forTheme, fromChannel, karaoke, matchesTheme, modern, newest, popular,
   searchable, topArtists, type ThemeId, type Track,
 } from "./library.ts";
-import { weave, type CardSong, type Row, type SearchSong } from "./rows.ts";
+import { ROW_SIZE, weave, type CardSong, type HomeRow, type Row, type SearchSong } from "./rows.ts";
 import { channels } from "./song-filter.ts";
 import { DAY_SECONDS, getPlaylistIds, getVideos, mapLimit, searchIds, uploadsPlaylist } from "./youtube.ts";
 
@@ -21,61 +21,91 @@ export function toCard(track: Track): CardSong {
 /** Everything YouTube is asked for, kept for a day so all pages share one refresh. */
 const getVideosFor = unstable_cache(
   async (theme: ThemeId) => {
-    const { umum, anak, cover, karaoke, [theme]: themed } = sources.keywords;
+    const { umum, anak, cover, karaoke, modern, [theme]: themed } = sources.keywords;
     const playlists = channels.flatMap((channel) => channel.playlists ?? [uploadsPlaylist(channel.id)]);
+    const chosen = channels.flatMap((channel) => channel.videos ?? []);
     const [uploads, found] = await Promise.all([
       mapLimit(playlists, 8, getPlaylistIds),
-      mapLimit([...umum, ...anak, ...cover, ...karaoke, ...themed], 4, searchIds),
+      mapLimit([...umum, ...anak, ...cover, ...karaoke, ...modern, ...themed], 4, searchIds),
     ]);
-    const videos = await getVideos([...new Set([...uploads, ...found].flat())]);
+    const videos = await getVideos([...new Set([chosen, ...uploads, ...found].flat())]);
     return videos.filter((video) => video.playable);
   },
-  ["videos-v1"],
+  ["videos-v4"],
   { revalidate: DAY_SECONDS },
 );
 
 const getSongs = cache(async (theme: ThemeId) => buildSongs(await getVideosFor(theme)));
 
+type DecemberSong = CardSong & { karaoke: boolean };
+const decemberSongs: DecemberSong[] = sources.decemberOnly.videos.map(({ id, title, artist, ...video }) => {
+  const karaoke = "karaoke" in video;
+  return { id, title, artist: karaoke ? `Karaoke, ${artist}` : artist, karaoke };
+});
+
 /** General songs about mothers, shown in December only and never in search or other rows. */
 const getDecemberSongs = unstable_cache(
-  async (): Promise<CardSong[]> => {
-    const { videos } = sources.decemberOnly;
-    const found = await getVideos(videos.map((video) => video.id));
+  async () => {
+    const found = await getVideos(decemberSongs.map((song) => song.id));
     const playable = new Set(found.filter((video) => video.playable).map((video) => video.id));
-    return videos.filter((video) => playable.has(video.id)).map(({ id, title, artist }) => ({ id, title, artist }));
+    return decemberSongs.filter((song) => playable.has(song.id));
   },
-  ["december-v1", ...sources.decemberOnly.videos.map((video) => video.id)],
+  ["december-v2", ...decemberSongs.map((song) => song.id)],
   { revalidate: DAY_SECONDS },
 );
 
-export async function getCatalog(now = new Date()) {
+const POPULAR_LIMIT = 100;
+const slug = (name: string) => name.toLowerCase().replace(/\W+/g, "-");
+
+async function getMonth(now: Date) {
   const today = calendarFor(now);
   const [songs, december] = await Promise.all([
     getSongs(today.theme),
     today.month === sources.decemberOnly.month ? getDecemberSongs() : [],
   ]);
+  return { today, songs, december };
+}
+
+/** Every row in home page order, cut to `limit` songs each. */
+function buildRows({ today, songs, december }: Awaited<ReturnType<typeof getMonth>>, now: Date, limit: number): Row[] {
   const { playlists } = sources;
+  const card = ({ id, title, artist }: CardSong): CardSong => ({ id, title, artist });
+  const monthSongs = december.filter((song) => !song.karaoke).map(card);
+  const monthKaraoke = december.filter((song) => song.karaoke).map(card);
   const row = (id: string, title: string, tracks: Track[], note?: string): Row => ({
     id, title, note, songs: tracks.map(toCard),
   });
 
-  const rows: Row[] = [
+  return [
     {
       id: "bulan-ini",
       title: "Musik Bulan Ini",
       note: today.title,
-      songs: weave(forTheme(songs, today.theme).map(toCard), december),
+      songs: weave(forTheme(songs, today.theme, limit).map(toCard), monthSongs, limit),
     },
-    row("populer", "Populer", popular(songs)),
-    ...playlists.channels.map((name) => row(`channel-${name.toLowerCase().replace(/\W+/g, "-")}`, name, fromChannel(songs, name), "Channel")),
-    row("cover", "Versi Cover", covers(songs)),
-    row("karaoke", "Karaoke", karaoke(songs)),
-    ...topArtists(songs, 5, playlists.singers).map(({ name, tracks }) =>
-      row(`artis-${name.toLowerCase().replace(/\W+/g, "-")}`, name, tracks, "Artis"),
+    row("modern", "Lagu Buddhis Modern", modern(songs, limit)),
+    row("baru", "Lagu Baru", newest(songs, now, limit), "Dua tahun terakhir"),
+    row("populer", "Populer", popular(songs, Math.min(limit, POPULAR_LIMIT))),
+    ...playlists.channels.map((name) => row(`channel-${slug(name)}`, name, fromChannel(songs, name, limit), "Channel")),
+    row("cover", "Versi Cover", covers(songs, limit)),
+    { id: "karaoke", title: "Karaoke", songs: [...monthKaraoke, ...karaoke(songs, limit).map(toCard)].slice(0, limit) },
+    ...topArtists(songs, 5, playlists.singers, limit).map(({ name, tracks }) =>
+      row(`artis-${slug(name)}`, name, tracks, "Artis"),
     ),
-    row("anak", "Lagu Anak", childrenSongs(songs)),
-    row("baru", "Baru", newest(songs)),
+    row("anak", "Lagu Anak", childrenSongs(songs, limit)),
   ].filter(({ songs }) => songs.length > 0);
+}
+
+/** The complete list behind a home page row. */
+export async function getList(id: string, now = new Date()): Promise<Row | undefined> {
+  return buildRows(await getMonth(now), now, Infinity).find((row) => row.id === id);
+}
+
+export async function getCatalog(now = new Date()) {
+  const month = await getMonth(now);
+  const { today, songs } = month;
+  const totals = new Map(buildRows(month, now, Infinity).map((row) => [row.id, row.songs.length]));
+  const rows: HomeRow[] = buildRows(month, now, ROW_SIZE).map((row) => ({ ...row, total: totals.get(row.id)! }));
 
   const search: SearchSong[] = searchable(songs).map(({ key, track }) => ({
     ...toCard(track),
@@ -105,8 +135,8 @@ export async function getSongPage(id: string, now = new Date()): Promise<SongPag
       related: found.related.map(toCard),
     };
   }
-  const december = sources.decemberOnly.videos.find((video) => video.id === id);
+  const december = decemberSongs.find((song) => song.id === id);
   if (!december) return undefined;
-  const { title, artist } = december;
-  return { song: { id, title, artist }, others: [], related: forTheme(songs, "bakti-orang-tua").map(toCard) };
+  const others = decemberSongs.filter((song) => song.title === december.title && song !== december);
+  return { song: december, others, related: forTheme(songs, "bakti-orang-tua").map(toCard) };
 }

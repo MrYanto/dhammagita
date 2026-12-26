@@ -12,6 +12,8 @@ export type Video = {
   views: number;
   categoryId: string;
   playable: boolean;
+  /** The uploader says the song was made with AI. */
+  ai?: boolean;
 };
 
 type Page<T> = { items?: T[]; nextPageToken?: string };
@@ -85,6 +87,7 @@ type RawVideo = {
   id: string;
   snippet: {
     title: string;
+    description?: string;
     channelId: string;
     channelTitle: string;
     publishedAt: string;
@@ -98,6 +101,9 @@ type RawVideo = {
   statistics: { viewCount?: string };
   status: { embeddable: boolean; privacyStatus: string };
 };
+
+/** Capitals only: "ai" is also the Mandarin word for love in many titles. */
+const AI_MADE = /\bA\.?I\b|#ai\w*|\b[Ss]uno\b|[Kk]ecerdasan [Bb]uatan|[Aa]rtificial [Ii]ntelligence/;
 
 export function parseDuration(iso = "") {
   const match = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso);
@@ -126,7 +132,7 @@ export async function getVideos(ids: string[]): Promise<Video[]> {
       id: chunk.join(","),
       maxResults: "50",
       fields:
-        "items(id,snippet(title,channelId,channelTitle,publishedAt,categoryId,liveBroadcastContent)," +
+        "items(id,snippet(title,description,channelId,channelTitle,publishedAt,categoryId,liveBroadcastContent)," +
         "contentDetails(duration,regionRestriction),statistics/viewCount,status(embeddable,privacyStatus))",
     }),
   );
@@ -141,6 +147,7 @@ export async function getVideos(ids: string[]): Promise<Video[]> {
       views: Number(item.statistics.viewCount ?? 0),
       categoryId: item.snippet.categoryId,
       playable: isPlayable(item),
+      ...(AI_MADE.test(`${item.snippet.title}\n${item.snippet.description}`) && { ai: true }),
     })),
   );
 }

@@ -4,7 +4,7 @@ import sources from "../data/sources.json" with { type: "json" };
 import { calendarFor } from "../src/lib/calendar.ts";
 import { weave } from "../src/lib/rows.ts";
 import {
-  buildSongs, covers, findSong, forTheme, fromChannel, karaoke, popular, searchable, topArtists,
+  buildSongs, covers, findSong, forTheme, fromChannel, karaoke, modern, newest, popular, searchable, topArtists,
 } from "../src/lib/library.ts";
 import { searchSongs } from "../src/lib/search.ts";
 import { parseTitle, songKey } from "../src/lib/song-title.ts";
@@ -146,4 +146,31 @@ test("covers name the person covering, and the original stays first", () => {
 test("December keeps only Indonesian mother songs and 妈妈我爱你", () => {
   const foreign = sources.decemberOnly.videos.filter((v) => v.language !== "id").map((v) => v.title);
   assert.deepEqual(foreign, ["妈妈我爱你"]);
+});
+
+test("a lyrics version goes before the music video", () => {
+  const songs = buildSongs([
+    video("Pelindung Sejati (Official Music Video) | Buddhist Worship", 900, "Buddhist Worship"),
+    video("Pelindung Sejati (Official Lyrics Video) - Buddhist Worship", 100, "Buddhist Worship"),
+    video("Buddha Guru Mulia (Official Music Video) | Buddhist Worship", 50, "Buddhist Worship"),
+  ]);
+  assert.deepEqual(modern(songs).map((t) => [t.title, t.views]), [["Pelindung Sejati", 100], ["Buddha Guru Mulia", 50]]);
+});
+
+test("new songs are really new, and songs marked as AI stay out of that row", () => {
+  const songs = buildSongs([
+    video("Lagu Buddhis Bersyukur", 10, "Sabda Dharma"),
+    video("[Lagu Buddhis] Sang Guru", 99),
+    { ...video("Lirik Lagu Buddhis - Sang Guru", 5, "LaBu"), publishedAt: "2015-01-01T00:00:00Z" },
+    { ...video("[Lagu Buddhis] Lagu Mesin", 99), ai: true },
+  ]);
+  assert.deepEqual(newest(songs, new Date("2026-12-26")).map((t) => t.title), ["Bersyukur"]);
+});
+
+test("a row shows twenty songs and its full list shows them all", () => {
+  const words = "satu dua tiga empat lima enam tujuh delapan sembilan sepuluh pagi siang sore malam senja fajar embun hujan angin awan bintang bulan matahari".split(" ");
+  const songs = buildSongs(words.map((word, i) => video(`[Lagu Buddhis] Lagu ${word}`, 100 - i)));
+  assert.equal(fromChannel(songs, "Lagu Buddhis").length, 20);
+  assert.equal(fromChannel(songs, "Lagu Buddhis", Infinity).length, words.length);
+  assert.deepEqual(popular(songs, Infinity).map((t) => t.views), songs.map((s) => s.versions[0].views));
 });
