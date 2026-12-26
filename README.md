@@ -16,7 +16,7 @@ Buka http://localhost:3000. Untuk memeriksa data dan aturan filter: `npm test`.
 - `data/sources.json`: channel tepercaya, kata kunci per tema, aturan filter, dan lagu tentang ibu khusus Desember.
 - `data/events.json`: tema tiap bulan, hari raya, dan hari Uposatha 2027 beserta sumbernya.
 
-Channel bermode `khusus` hanya berisi lagu Buddhis. Channel `campuran` juga mengunggah hal lain, jadi judulnya harus memuat salah satu kata di `wajib`.
+Channel bermode `khusus` hanya berisi lagu Buddhis. Channel `campuran` juga mengunggah hal lain, jadi judulnya harus memuat salah satu kata di `wajib`. Channel di `blockedChannels` tidak pernah tampil, termasuk dari hasil pencarian.
 
 ## Setiap tahun
 

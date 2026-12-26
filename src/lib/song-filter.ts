@@ -35,6 +35,7 @@ export type Candidate = {
 };
 
 export function isBuddhistSong(video: Candidate): boolean {
+  if (sources.blockedChannels.some((c) => c.id === video.channelId)) return false;
   const { min, max } = filter.durationSeconds;
   if (video.durationSeconds < min || video.durationSeconds > max) return false;
   if (hasTerm(video.title, filter.blockedTerms)) return false;

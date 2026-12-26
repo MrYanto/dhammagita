@@ -74,6 +74,13 @@ test("rejects talks, chanting, compilations and unrelated videos", () => {
   assert.ok(!isBuddhistSong(song("Lagu Buddhis Mama", "UCunknown", 240, "22")));
 });
 
+test("blocked channels never appear, even through keyword search", () => {
+  for (const blocked of sources.blockedChannels) {
+    assert.ok(!sources.channels.some((c) => c.id === blocked.id));
+    assert.ok(!isBuddhistSong(song("Lagu Buddhis Hari Kathina", blocked.id)));
+  }
+});
+
 test("children's songs come from trusted channels only", () => {
   assert.ok(isChildrenSong(song("Hari Waisak (Lagu Buddhis Anak)", id("Namaste Music Indonesia"))));
   assert.ok(isChildrenSong(song("Menghadapi Mara", id("Cici Metta"))));

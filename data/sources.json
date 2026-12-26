@@ -14,12 +14,15 @@
     { "id": "UCM_fhUL3AzNRkiZPu9lNDTQ", "name": "AksaraArt97", "mode": "campuran", "wajib": ["lagu", "song"] },
     { "id": "UCPWRWtdVVg1F_7x1iVItU-w", "name": "Dhammagavesi Youth", "mode": "campuran", "wajib": ["music video", "live session"] },
     { "id": "UCpHf0DVH0aPRI7eQGreDG-g", "name": "Buddhis Media", "mode": "campuran", "wajib": ["lagu buddhis", "buddhist song", "buddhist songs"] },
-    { "id": "UCy3FSPRHfge1t2QvIinaX9A", "name": "Nada Seroja", "mode": "campuran", "wajib": ["lagu", "song"] },
     { "id": "UCrIyRL62aIKHrGKU-eNcdNQ", "name": "Bang Gats", "mode": "campuran", "wajib": ["lagu buddhis"] },
     { "id": "UCv4DimdykYjhEja1iVn3kzA", "name": "Buddhis Playlist", "mode": "campuran", "wajib": ["lagu buddhis"] },
     { "id": "UC2CByk5736DhALQb6v9Y46g", "name": "Wieguan MBM", "mode": "campuran", "wajib": ["lagu buddhis"] },
     { "id": "UCH_QFvtFlDVTuO7fT22QOIA", "name": "Alysse Chan", "mode": "campuran", "wajib": ["lagu buddhis"] },
     { "id": "UCQmlboEkxBw6aV0a8GxQRSg", "name": "Putera Pangestu", "mode": "campuran", "wajib": ["cipt", "penyanyi", "singer"] }
+  ],
+  "blockedChannels": [
+    { "id": "UCy3FSPRHfge1t2QvIinaX9A", "name": "Nada Seroja" },
+    { "id": "UC-xgGFZPiMFy_Y2k7JG7CbA", "name": "TBSNTV Indonesia" }
   ],
   "keywords": {
     "umum": ["lagu buddhis", "lagu buddhis indonesia", "lagu buddhis terbaru"],
